@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { ACTIVE_SETS } from "@/lib/sets";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RemoveUserButton } from "@/components/admin/remove-user";
 import { BookmarkButton } from "@/components/admin/bookmark-button";
 import { ViewsVotesChart } from "@/components/admin/charts";
 import { Pager } from "@/components/admin/pager";
@@ -49,6 +50,7 @@ export default async function UserPage({
       <Link href="/admin/users" className="text-sm text-muted">{t.user.back}</Link>
       <div className="mt-1 flex flex-wrap items-baseline gap-3">
         <h1 className="font-display text-3xl sm:text-4xl">{user.username}</h1>
+        <span className="ms-auto"><RemoveUserButton id={user.id} /></span>
         <span className="text-xs text-muted">{t.user.memberSince(formatWhen(user.createdAt), formatWhen(stat?.lastSeen ?? null))}</span>
       </div>
 

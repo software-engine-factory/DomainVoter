@@ -769,6 +769,27 @@ export const t = {
     violet: "بنفش شیشه‌ای",
     emerald: "زمرد و طلا",
   },
+  rmUser: {
+    action: "حذف کاربر",
+    title: "حذف کاربر",
+    login: "نام ورود",
+    shown: "نام نمایشی",
+    votes: "رأی",
+    views: "دیده‌شده",
+    rounds: "دور تخصیص‌یافته",
+    lead: "این کاربر بدون هیچ سابقه‌ای است و برای همیشه حذف می‌شود.",
+    blockedLead: "این کاربر را نمی‌توان حذف کرد.",
+    confirm: "حذف کاربر",
+    cancel: "انصراف",
+    failed: "حذف نشد. دوباره امتحان کنید.",
+    err: {
+      gone: "این کاربر دیگر وجود ندارد.",
+      self: "نمی‌توانید خودتان را حذف کنید.",
+      lastAdmin: "آخرین مدیر را نمی‌توان حذف کرد.",
+      hasData: (votes: number, views: number, rounds: number, other: number) =>
+        `این کاربر سابقه دارد (${votes.toLocaleString("fa-IR")} رأی، ${views.toLocaleString("fa-IR")} دیده‌شده، ${rounds.toLocaleString("fa-IR")} دور تخصیص‌یافته${other ? `، ${other.toLocaleString("fa-IR")} مورد دیگر` : ""}) و حذف نمی‌شود تا رأی‌ها از بین نروند.`,
+    },
+  },
   del: {
     action: "حذف دور",
     title: "حذف",

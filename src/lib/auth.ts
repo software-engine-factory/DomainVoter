@@ -4,6 +4,7 @@ import path from "path";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { dataDir as resolveDataDir } from "@/lib/paths";
+import { getSqlite } from "@/db";
 
 export type Role = "admin" | "voter";
 
@@ -68,6 +69,8 @@ export async function getSession(): Promise<SessionUser | null> {
   if (!token) return null;
   const payload = readToken(token);
   if (!payload) return null;
+  // The cookie is signed, not stored: a removed user's cookie must stop working at once.
+  if (!getSqlite().prepare("SELECT 1 FROM users WHERE id = ?").get(payload.userId)) return null;
   return { userId: payload.userId, username: payload.username, role: payload.role };
 }
 
