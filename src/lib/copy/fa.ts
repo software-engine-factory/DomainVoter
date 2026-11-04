@@ -542,7 +542,7 @@ export const t = {
     colBookmarkedVotes: "رأی منتخب",
     colLast: "آخرین فعالیت",
   },
-  // Pool set names. set_2 is retired (subset of set_3) and has no label. 6-8: name-screening verdicts (5-letter names).
+  // Pool set names. set_2 is retired (subset of set_3) and has no label. 6-8: name-screening verdicts (5-letter names). 9-10: short-name split by digits.
   poolSets: {
     name: {
       1: "آوای لاتین",
@@ -552,6 +552,8 @@ export const t = {
       6: "پیش‌پالایش‌شده",
       7: "ردشده",
       8: "ممنوع",
+      9: "حروف + عدد",
+      10: "فقط حروف (کوتاه)",
     } as Record<number, string>,
     rule: {
       1: "نام‌هایی که به سبک انگلیسی راحت خوانده می‌شوند.",
@@ -561,6 +563,8 @@ export const t = {
       6: "نام‌های پنج‌حرفی که از پالایش نام گذشته‌اند.",
       7: "نام‌های پنج‌حرفی که در پالایش نام رد شده‌اند.",
       8: "نام‌های پنج‌حرفی که واژه‌ای ناپسند در خود دارند.",
+      9: "نام‌هایی که در خود رقم دارند (۰ تا ۹)؛ با مجموعهٔ فقط‌حروف هم‌پوشانی ندارد.",
+      10: "نام‌های حداکثر سه‌نویسه‌ای که فقط حرف دارند و رقم ندارند.",
     } as Record<number, string>,
     samples: "نمونه: ",
   },

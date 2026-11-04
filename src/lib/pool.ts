@@ -190,6 +190,8 @@ async function computePoolFacets() {
     s6: number | null;
     s7: number | null;
     s8: number | null;
+    s9: number | null;
+    s10: number | null;
     free: number | null;
     lastImport: number | null;
   }>(

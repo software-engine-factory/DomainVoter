@@ -502,7 +502,55 @@ const MIGRATIONS: Array<{ version: number; name: string; sql: string; run?: (sql
       ALTER TABLE users ADD COLUMN display_name TEXT;
     `,
   },
+  {
+    version: 21,
+    name: "Short-name collections: 9 letters + digits (label has a digit), 10 letters only (label of 3 characters or fewer, no digit)",
+    sql: "",
+    run: (sqlite) => {
+      // Idempotent: columns only when missing, IF NOT EXISTS for indexes and triggers, backfill only rows still at 0.
+      const hasColumn = (table: string, column: string) =>
+        (sqlite.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>).some((c) => c.name === column);
+      for (const table of ["pool", "free_names"]) {
+        for (const column of ["set_9", "set_10"]) {
+          if (!hasColumn(table, column)) sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${column} INTEGER NOT NULL DEFAULT 0`);
+        }
+      }
+      sqlite.exec(`
+        CREATE INDEX IF NOT EXISTS pool_len_set9_idx ON pool(name_len, avail) WHERE set_9 = 1;
+        CREATE INDEX IF NOT EXISTS pool_len_set10_idx ON pool(name_len, avail) WHERE set_10 = 1;
+      `);
+      // Targeted: only the matching rows are written (the pool is millions of rows; the rest is only read).
+      const cur = shortSetExpr("name");
+      for (const table of ["pool", "free_names"]) {
+        sqlite.exec(`
+          UPDATE ${table} SET set_9 = 1 WHERE set_9 = 0 AND ${cur.digit};
+          UPDATE ${table} SET set_10 = 1 WHERE set_10 = 0 AND ${cur.lettersShort};
+        `);
+      }
+      // Every future insert (ops importer, admin upload, free-names move) is marked from its own name.
+      const ins = shortSetExpr("NEW.name");
+      for (const table of ["pool", "free_names"]) {
+        sqlite.exec(`
+          CREATE TRIGGER IF NOT EXISTS ${table}_short_sets_insert AFTER INSERT ON ${table}
+          WHEN NEW.set_9 IS NOT ${ins.digit} OR NEW.set_10 IS NOT ${ins.lettersShort}
+          BEGIN
+            UPDATE ${table} SET set_9 = ${ins.digit}, set_10 = ${ins.lettersShort} WHERE name = NEW.name;
+          END;
+        `);
+      }
+    },
+  },
 ];
+
+/**
+ * SQL for the two short-name collections from a full name column or expression (e.g. "name", "NEW.name").
+ * The label is what sits before the first dot (the same rule as the generated name_len column).
+ */
+function shortSetExpr(name: string) {
+  const len = `(instr(${name} || '.', '.') - 1)`;
+  const digit = `(substr(${name}, 1, ${len}) GLOB '*[0-9]*')`;
+  return { digit, lettersShort: `(${len} BETWEEN 1 AND 3 AND NOT ${digit})` };
+}
 
 /** Rewrites set ids 2 → 3 in a stored filter ({sets:[…]} or {explore:{sets:"1,2"}}); null when unchanged or unparseable. */
 export function remapSetsInFilterJson(json: string): string | null {

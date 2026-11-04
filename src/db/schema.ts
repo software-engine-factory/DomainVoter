@@ -80,6 +80,9 @@ export const pool = sqliteTable("pool", {
   set6: integer("set_6").notNull().default(0),
   set7: integer("set_7").notNull().default(0),
   set8: integer("set_8").notNull().default(0),
+  /** v21 short-name collections, set by trigger from the name: 9 label has a digit, 10 label of 1-3 characters without a digit. */
+  set9: integer("set_9").notNull().default(0),
+  set10: integer("set_10").notNull().default(0),
   evidence: text("evidence"),
   dnsNsClass: text("dns_ns_class"),
   dnsParkingProvider: text("dns_parking_provider"),
