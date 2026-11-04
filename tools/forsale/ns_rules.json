@@ -1,0 +1,663 @@
+{
+ "version": 2,
+ "updated": "2026-10-25",
+ "note": "First matching rule over ns1..nsN wins for strong classes; registrar_default only if nothing stronger. lp=true => landing page checked.",
+ "lp_enabled_registrar_defaults_sample_2026_10_25": [
+  "enom_dns",
+  "epik_dns",
+  "godaddy_dns",
+  "namebright_dns",
+  "porkbun_dns",
+  "spaceship_dns"
+ ],
+ "rules": [
+  {
+   "pattern": "afternic.com",
+   "provider": "afternic",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "namefind.com",
+   "provider": "namefind",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "dan.com",
+   "provider": "dan",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "undeveloped.com",
+   "provider": "dan",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "verify.hn",
+   "provider": "dan",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "sedoparking.com",
+   "provider": "sedo",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "sedo.com",
+   "provider": "sedo",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "atom.com",
+   "provider": "atom",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "squadhelp",
+   "provider": "atom",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "eftydns.com",
+   "provider": "efty",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "efty",
+   "provider": "efty",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "uniregistrymarket.link",
+   "provider": "uniregistry",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "uniregistry",
+   "provider": "uniregistry",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "hugedomainsdns.com",
+   "provider": "hugedomains",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "hugedomains.com",
+   "provider": "hugedomains",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "buydomains.com",
+   "provider": "buydomains",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "this-domain-for-sale.com",
+   "provider": "buydomains",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "domainmarket.com",
+   "provider": "domainmarket",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "domain-is-4-sale-at-domainmarket.com",
+   "provider": "domainmarket",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "brandbucket",
+   "provider": "brandbucket",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "brandpa",
+   "provider": "brandpa",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "brandsly.com",
+   "provider": "brandsly",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "brandblazer.com",
+   "provider": "brandblazer",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "domainnamesales.com",
+   "provider": "domainnamesales",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "ndsplitter.com",
+   "provider": "domainnamesales",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "domainagents.com",
+   "provider": "domainagents",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "dropcatch.com",
+   "provider": "dropcatch",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "snapnames.com",
+   "provider": "snapnames",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "namejet.com",
+   "provider": "namejet",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "juming.com",
+   "provider": "juming",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "dn.com",
+   "provider": "dn_com",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "4cun.com",
+   "provider": "4cun",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "aftermarket.com",
+   "provider": "aftermarket",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "thisdomain.forsale",
+   "provider": "thisdomain_forsale",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "salepage.com",
+   "provider": "salepage",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "perfectdomain.com",
+   "provider": "perfectdomain",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "greatestdomains.com",
+   "provider": "greatestdomains",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "appraise.net",
+   "provider": "appraise",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "smartname.com",
+   "provider": "smartname",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "voodoo.com",
+   "provider": "voodoo",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "rookdns.com",
+   "provider": "rook",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "rook.com",
+   "provider": "rook",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "fabulous.com",
+   "provider": "fabulous",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "escrow.com",
+   "provider": "escrow",
+   "class": "marketplace",
+   "lp": true
+  },
+  {
+   "pattern": "epik.com",
+   "provider": "epik_dns",
+   "class": "registrar_default",
+   "lp": true
+  },
+  {
+   "pattern": "sav.com",
+   "provider": "sav_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "bodis.com",
+   "provider": "bodis",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "parkingcrew.net",
+   "provider": "parkingcrew",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "abovedomains.com",
+   "provider": "above",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "above.com",
+   "provider": "above",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "parklogic",
+   "provider": "parklogic",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "cashparking.com",
+   "provider": "godaddy_cashparking",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "dsredirection.com",
+   "provider": "dsredirection",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "ztomy.com",
+   "provider": "ztomy",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "domainactive",
+   "provider": "domainactive",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "internettraffic.com",
+   "provider": "internettraffic",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "parked.com",
+   "provider": "parked_com",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "sslparking.com",
+   "provider": "sslparking",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "fastpark.net",
+   "provider": "fastpark",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "dnparking.com",
+   "provider": "dnparking",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "mxmpark.com",
+   "provider": "mxmpark",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "parkingspa.com",
+   "provider": "parkingspa",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "park-my-domain.net",
+   "provider": "parkmydomain",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "ooparked.com",
+   "provider": "ooparked",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "mytrafficmanagement.com",
+   "provider": "mytrafficmanagement",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "dns-parking.com",
+   "provider": "hostinger_parking",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "trafficz",
+   "provider": "trafficz",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "namedrive",
+   "provider": "namedrive",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "skenzo",
+   "provider": "skenzo",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "domainsponsor",
+   "provider": "domainsponsor",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "rookmedia",
+   "provider": "rook",
+   "class": "parking",
+   "lp": true
+  },
+  {
+   "pattern": "venture.com",
+   "provider": "venture",
+   "class": "investor_portfolio",
+   "lp": true
+  },
+  {
+   "pattern": "mailbank.com",
+   "provider": "mailbank",
+   "class": "investor_portfolio",
+   "lp": true
+  },
+  {
+   "pattern": "digimedia.com",
+   "provider": "digimedia",
+   "class": "investor_portfolio",
+   "lp": true
+  },
+  {
+   "pattern": "sawsells.com",
+   "provider": "sawsells",
+   "class": "investor_portfolio",
+   "lp": true
+  },
+  {
+   "pattern": "brandipns.com",
+   "provider": "brandip",
+   "class": "investor_portfolio",
+   "lp": true
+  },
+  {
+   "pattern": "topdomainer.com",
+   "provider": "topdomainer",
+   "class": "investor_portfolio",
+   "lp": true
+  },
+  {
+   "pattern": "namepros-dns",
+   "provider": "namepros_dns",
+   "class": "investor_portfolio",
+   "lp": true
+  },
+  {
+   "pattern": "dnbiz.com",
+   "provider": "dnbiz",
+   "class": "investor_portfolio",
+   "lp": true
+  },
+  {
+   "pattern": "pending-renewal-domain.com",
+   "provider": "pending_renewal",
+   "class": "expired_pending_delete",
+   "lp": false
+  },
+  {
+   "pattern": "pendingrenewaldeletion.com",
+   "provider": "pending_renewal",
+   "class": "expired_pending_delete",
+   "lp": false
+  },
+  {
+   "pattern": "renewyourname.net",
+   "provider": "pending_renewal",
+   "class": "expired_pending_delete",
+   "lp": false
+  },
+  {
+   "pattern": "domainrecover.com",
+   "provider": "domainrecover",
+   "class": "expired_pending_delete",
+   "lp": false
+  },
+  {
+   "pattern": "domaincontrol.com",
+   "provider": "godaddy_dns",
+   "class": "registrar_default",
+   "lp": true
+  },
+  {
+   "pattern": "namebrightdns.com",
+   "provider": "namebright_dns",
+   "class": "registrar_default",
+   "lp": true
+  },
+  {
+   "pattern": "spaceship",
+   "provider": "spaceship_dns",
+   "class": "registrar_default",
+   "lp": true
+  },
+  {
+   "pattern": "registrar-servers.com",
+   "provider": "namecheap_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "name-services.com",
+   "provider": "enom_dns",
+   "class": "registrar_default",
+   "lp": true
+  },
+  {
+   "pattern": "dnsowl.com",
+   "provider": "namesilo_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "dynadot.com",
+   "provider": "dynadot_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "dyna-ns.net",
+   "provider": "dynadot_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "porkbun.com",
+   "provider": "porkbun_dns",
+   "class": "registrar_default",
+   "lp": true
+  },
+  {
+   "pattern": "dnsnameservice.com",
+   "provider": "dnsnameservice_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "namestar.com",
+   "provider": "namestar_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "giantpanda.com",
+   "provider": "giantpanda_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "up99plus.com",
+   "provider": "up99plus_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "hichina.com",
+   "provider": "aliyun_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "alidns.com",
+   "provider": "aliyun_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "ename.net",
+   "provider": "ename_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "22.cn",
+   "provider": "22cn_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "4.cn",
+   "provider": "4cn_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "xincache.com",
+   "provider": "xinnet_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "35.net",
+   "provider": "35_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "worldnic.com",
+   "provider": "netsol_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "name.com",
+   "provider": "namecom_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "monikerdns.net",
+   "provider": "moniker_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "gname-dns.com",
+   "provider": "gname_dns",
+   "class": "registrar_default",
+   "lp": false
+  },
+  {
+   "pattern": "internic",
+   "provider": "internic_dns",
+   "class": "registrar_default",
+   "lp": false
+  }
+ ]
+}
