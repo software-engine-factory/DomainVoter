@@ -103,8 +103,8 @@ test("sets 6-8: labels, normalisation, Explore any/all filters, batch filters an
   try {
     db.transaction(() => rows.forEach(([name, s]) => ins.run({ name, set_1: 0, set_3: 0, set_6: 0, set_7: 0, set_8: 0, ...s })))();
     cache.bumpData();
-    assert.deepEqual([...ACTIVE_SETS], [1, 3, 4, 5, 6, 7, 8]);
-    assert.deepEqual(normalizeSetIds(["8", 6, 7, 9, 2]), [3, 6, 7, 8]);
+    assert.deepEqual([...ACTIVE_SETS].filter((n) => n <= 8), [1, 3, 4, 5, 6, 7, 8]);
+    assert.deepEqual(normalizeSetIds(["8", 6, 7, 11, 2]), [3, 6, 7, 8]);
     assert.deepEqual([6, 7, 8].map((n) => pool.SET_LABELS[n]), ["پیش‌پالایش‌شده", "ردشده", "ممنوع"]);
 
     const names = async (params) => (await browse.browsePool(browse.parseBrowse({ q: "zqsa", sort: "name", ...params }), 50, false)).rows.map((r) => r.name);
@@ -131,7 +131,7 @@ test("sets 6-8: labels, normalisation, Explore any/all filters, batch filters an
     assert.equal(bySet[6].only, 2, "'only' compares within the screening sets");
     const five = overview.byLength.find((r) => r.key === "5");
     assert.equal(five.perSet.length, ACTIVE_SETS.length);
-    assert.deepEqual(five.perSet.slice(4), [2, 1, 1]);
+    assert.deepEqual(five.perSet.slice(4, 7), [2, 1, 1]);
     assert.equal(free.parseFreeQuery({ set: "7" }).set, 7);
   } finally {
     db.prepare("DELETE FROM pool WHERE name LIKE 'zqsa%'").run();

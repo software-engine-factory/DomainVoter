@@ -38,7 +38,8 @@ export function orderSql(order: BatchOrder) {
     case "provider":
       return "p.dns_ns_class IS NULL, p.dns_ns_class, p.dns_parking_provider IS NULL, p.dns_parking_provider, p.name";
     case "set":
-      return `${ACTIVE_SETS.map((n) => `p.set_${n} DESC`).join(", ")}, p.name`;
+      // Sets 9-10 are left out so the order of existing "by set" batches is unchanged.
+      return `${ACTIVE_SETS.filter((n) => n <= 8).map((n) => `p.set_${n} DESC`).join(", ")}, p.name`;
     default:
       return "dv_seeded_rank(?, p.name), p.name";
   }

@@ -4,7 +4,7 @@ import { reader } from "@/lib/ro";
 import { createPoolRound, orderedNames } from "@/lib/bulk-fill";
 import { poolLengthCounts } from "@/lib/pool";
 import { normalizePattern, normalizeQuery, patternActive, PATTERN_MAX } from "@/lib/vote-view";
-import { ACTIVE_SETS, normalizeSetIds, SCREENING_SETS, setListSql, setSumsSql } from "@/lib/sets";
+import { ACTIVE_SETS, normalizeSetIds, setFamily, setListSql, setSumsSql } from "@/lib/sets";
 
 /**
  * Admin pool explorer: the exploration filters over the whole pool (for sale + free to register, `av`).
@@ -499,9 +499,8 @@ async function computeOverview() {
   const bySet: OverviewRow[] = await Promise.all(
     ACTIVE_SETS.map(async (n) => {
       // Sets overlap (1∩3 is large), so also count names found in no other shown set of the same family
-      // (the screening sets 6-8 cut across 1-5 by design).
-      const family = (m: number) => SCREENING_SETS.includes(m);
-      const others = ACTIVE_SETS.filter((m) => m !== n && family(m) === family(n)).map((m) => `set_${m} = 0`).join(" AND ");
+      // (the screening sets 6-8 and the short-name sets 9-10 cut across 1-5 by design).
+      const others = ACTIVE_SETS.filter((m) => m !== n && setFamily(m) === setFamily(n)).map((m) => `set_${m} = 0`).join(" AND ");
       const [row, only] = await Promise.all([
         r.get<{ total: number; priced: number; usd: number }>(`SELECT COUNT(*) AS total, coalesce(SUM(has_price), 0) AS priced, COUNT(price_usd) AS usd FROM pool WHERE set_${n} = 1`),
         r.get<{ n: number }>(`SELECT COUNT(*) AS n FROM pool WHERE set_${n} = 1 AND ${others}`),
