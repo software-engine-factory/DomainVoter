@@ -2,16 +2,20 @@ import Link from "next/link";
 import { AutoSubmitForm } from "@/components/admin/auto-submit-form";
 import { ACTIVE_SETS } from "@/lib/sets";
 import { BookmarkButton } from "@/components/admin/bookmark-button";
-import { Pager } from "@/components/admin/pager";
+import { NavLink, PendingRegion } from "@/components/admin/explore-nav";
+import { ExplorePager } from "@/components/admin/explore-pager";
+import { FilterPanel } from "@/components/admin/filter-panel";
+import { NameCards } from "@/components/admin/name-cards";
 import { rate } from "@/components/admin/stat-card";
 import { Badge, buttonClass, fieldBase } from "@/components/ui";
+import { activityChips } from "@/lib/explore-chips";
 import { exploreToParams, parseExplore } from "@/lib/explore-params";
 import { formatMoney, formatWhen, withParams } from "@/lib/format";
 import { providerOptions, queryActivity, roundOptions, voterOptions } from "@/lib/insights";
 import { SET_LABELS } from "@/lib/pool";
 import { t } from "@/lib/copy/fa";
 
-export function ActivityView({ query }: { query: Record<string, string | string[] | undefined> }) {
+export function ActivityView({ query, filtersOpen }: { query: Record<string, string | string[] | undefined>; filtersOpen: boolean }) {
   const q = parseExplore(query);
   const params = exploreToParams(q);
   const result = queryActivity(q);
@@ -21,11 +25,13 @@ export function ActivityView({ query }: { query: Record<string, string | string[
   const back = withParams("/admin/explore", { ...params, page: q.page });
   const field = `${fieldBase} h-9 w-full`;
   const active = Object.entries(params).filter(([, v]) => v !== undefined);
+  const chips = activityChips(q, users, rounds);
+  const pagerHref = (page: number) => withParams("/admin/explore", { ...params, page });
 
   return (
     <>
-
-      <AutoSubmitForm action="/admin/explore" className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-line bg-card p-3 text-sm sm:grid-cols-4 lg:grid-cols-6">
+      <FilterPanel initialOpen={filtersOpen} chips={chips} clearHref="/admin/explore?mode=activity">
+      <AutoSubmitForm action="/admin/explore" className="mt-2 grid grid-cols-2 gap-2 rounded-xl border border-line bg-card p-3 text-sm sm:grid-cols-4 lg:grid-cols-6">
         <input type="hidden" name="mode" value="activity" />
         <input name="q" defaultValue={q.q ?? ""} placeholder={t.explore.namePart} dir="ltr" className={`${field} col-span-2`} />
         <select name="kind" defaultValue={q.kind === "all" ? "" : q.kind} className={field} aria-label={t.explore.event}>
@@ -65,11 +71,13 @@ export function ActivityView({ query }: { query: Record<string, string | string[
         <label className="flex items-center gap-2"><input type="checkbox" name="bookmarked" value="1" defaultChecked={q.bookmarkedOnly} />{t.explore.bookmarkedOnly}</label>
         <div className="col-span-2 flex gap-2 sm:col-span-4 lg:col-span-6">
           <button className={buttonClass("primary", "sm")}>{t.explore.search}</button>
-          {active.length > 1 ? <Link href="/admin/explore?mode=activity" className={buttonClass("ghost", "sm")}>{t.explore.clear(active.length - 1)}</Link> : null}
+          {active.length > 1 ? <NavLink href="/admin/explore?mode=activity" className={buttonClass("ghost", "sm")}>{t.explore.clear(active.length - 1)}</NavLink> : null}
           <a href={withParams("/admin/explore/export", params)} className={`${buttonClass("ghost", "sm")} ms-auto`}>CSV</a>
         </div>
       </AutoSubmitForm>
+      </FilterPanel>
 
+      <PendingRegion>
       <div className="mt-3 text-xs text-muted">{result.total.toLocaleString("en")} {t.explore.rows}</div>
 
       {result.group === "event" ? (
@@ -94,25 +102,18 @@ export function ActivityView({ query }: { query: Record<string, string | string[
           {result.rows.length === 0 ? <li className="px-3 py-8 text-center text-muted">{t.explore.empty}</li> : null}
         </ul>
       ) : result.group === "name" ? (
-        <ul className="mt-2 divide-y divide-line rounded-xl border border-line">
-          {result.rows.map((row) => (
-            <li key={row.name} className="flex items-center gap-2 px-3 py-2 text-sm">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-baseline gap-x-2">
-                  <a href={row.url ?? `https://${row.name}`} target="_blank" rel="noreferrer noopener" dir="ltr" className="break-all font-mono">{row.name} ↗</a>
-                  <span className="text-xs" dir="ltr">{formatMoney(row.price, row.currency, true)}</span>
-                </div>
-                <div className="text-xs text-muted">
-                  {t.explore.nameLine(row.views, row.votes, rate(row.votes, row.views))}
-                  {row.voterNames ? <>{t.explore.voters}<span dir="ltr">{row.voterNames.split(",").join(", ")}</span></> : null}
-                  {row.firstVoteAt ? <>{t.explore.firstVote}{formatWhen(row.firstVoteAt)}</> : null}
-                </div>
-              </div>
-              <BookmarkButton name={row.name} on={!!row.bookmarked} back={back} />
-            </li>
-          ))}
-          {result.rows.length === 0 ? <li className="px-3 py-8 text-center text-muted">{t.explore.empty}</li> : null}
-        </ul>
+        <NameCards
+          empty={t.explore.empty}
+          cards={result.rows.map((row) => ({
+            name: row.name,
+            url: row.url,
+            price: formatMoney(row.price, row.currency, true),
+            voters: row.voterNames ? row.voterNames.split(",") : [],
+            votes: row.votes,
+            starred: !!row.bookmarked,
+            sourceUserId: row.firstVoterId,
+          }))}
+        />
       ) : (
         <div className="mt-2 overflow-x-auto rounded-xl border border-line">
           <table className="w-full min-w-[560px] text-sm">
@@ -143,7 +144,17 @@ export function ActivityView({ query }: { query: Record<string, string | string[
           </table>
         </div>
       )}
-      <Pager path="/admin/explore" params={params} page={result.page} pages={result.pages} />
+      {result.pages > 1 ? (
+        <ExplorePager
+          path="/admin/explore"
+          params={params}
+          page={result.page}
+          pages={result.pages}
+          prevHref={result.page > 1 ? pagerHref(result.page - 1) : null}
+          nextHref={result.page < result.pages ? pagerHref(result.page + 1) : null}
+        />
+      ) : null}
+      </PendingRegion>
     </>
   );
 }

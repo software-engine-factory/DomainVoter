@@ -2,12 +2,16 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AutoSubmitForm } from "@/components/admin/auto-submit-form";
 import { ACTIVE_SETS } from "@/lib/sets";
-import { BookmarkButton } from "@/components/admin/bookmark-button";
+import { ExplorePager } from "@/components/admin/explore-pager";
+import { NavLink, PendingRegion } from "@/components/admin/explore-nav";
+import { FilterPanel } from "@/components/admin/filter-panel";
+import { NameCards } from "@/components/admin/name-cards";
 import { PatternSlots } from "@/components/admin/pattern-slots";
 import { buttonClass, fieldBase } from "@/components/ui";
 import { formatMoney, withParams } from "@/lib/format";
-import { roundOptions } from "@/lib/insights";
-import { activeFilterCount, browseCursorFromRow, browseFacets, browsePool, browseToParams, countBrowse, NONE, parseBrowse } from "@/lib/pool-browse";
+import { browseChips, sourceLabel } from "@/lib/explore-chips";
+import { roundOptions, votersOfNames } from "@/lib/insights";
+import { activeFilterCount, BROWSE_PAGE_SIZE, browseCursorFromRow, browseFacets, browsePool, browseToParams, countBrowse, NONE, parseBrowse } from "@/lib/pool-browse";
 import { SET_LABELS } from "@/lib/pool";
 import { t } from "@/lib/copy/fa";
 
@@ -19,7 +23,7 @@ const chip = (on: boolean) =>
   }`;
 const groupLabel = "shrink-0 text-xs font-semibold text-muted";
 
-export async function NamesView({ query }: { query: Record<string, string | string[] | undefined> }) {
+export async function NamesView({ query, filtersOpen }: { query: Record<string, string | string[] | undefined>; filtersOpen: boolean }) {
   const q = parseBrowse(query);
   const params = browseToParams(q);
   const result = await browsePool(q, undefined, false);
@@ -27,12 +31,33 @@ export async function NamesView({ query }: { query: Record<string, string | stri
   const facetsPromise = browseFacets();
   const rounds = roundOptions();
   const active = activeFilterCount(q);
-  const back = withParams("/admin/explore", { ...params, page: result.page });
+  const chips = browseChips(q, rounds);
+  const voters = votersOfNames(result.rows.map((row) => row.name));
+  const cards = result.rows.map((row) => ({
+    name: row.name,
+    url: row.url,
+    price: row.price != null ? formatMoney(row.price, row.currency, true) : row.regPrice != null ? formatMoney(row.regPrice, "USD", true) : null,
+    voters: voters.get(row.name)?.voters ?? [],
+    votes: row.votes,
+    starred: !!row.bookmarked,
+    sourceUserId: voters.get(row.name)?.firstVoterId ?? null,
+  }));
+  const prevHref = result.page > 1
+    ? withParams("/admin/explore", result.cursorMode && result.rows[0]
+      ? { ...params, page: result.page - 1, cursor: browseCursorFromRow(q, result.rows[0]), direction: "prev" }
+      : { ...params, page: result.page - 1, cursor: undefined, direction: undefined })
+    : null;
+  const nextHref = result.hasMore
+    ? withParams("/admin/explore", result.cursorMode && result.rows.at(-1)
+      ? { ...params, page: result.page + 1, cursor: browseCursorFromRow(q, result.rows.at(-1)!), direction: "next" }
+      : { ...params, page: result.page + 1, cursor: undefined, direction: undefined })
+    : null;
   const moreCount = [q.cur, q.ev, q.cls, q.prov, q.link, q.lmin, q.lmax, q.used, q.inr, q.eng].filter((v) => v != null && v !== "").length;
 
   return (
     <>
-      <AutoSubmitForm action="/admin/explore" className="mt-3 grid gap-2.5 rounded-xl border border-line bg-card p-3">
+      <FilterPanel initialOpen={filtersOpen} chips={chips} clearHref="/admin/explore">
+      <AutoSubmitForm action="/admin/explore" className="mt-2 grid gap-2.5 rounded-xl border border-line bg-card p-3">
         {/* 9 — text + letter positions: first-class, one row on desktop */}
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
           <input
@@ -139,9 +164,9 @@ export async function NamesView({ query }: { query: Record<string, string | stri
           ) : null}
           <button className={buttonClass("primary", "sm")}>{t.browse.apply}</button>
           {active ? (
-            <Link href="/admin/explore" className={buttonClass("ghost", "sm")}>
+            <NavLink href="/admin/explore" className={buttonClass("ghost", "sm")}>
               {t.browse.clear} ({fa(active)})
-            </Link>
+            </NavLink>
           ) : null}
           <Suspense fallback={<span className="ms-auto text-sm font-semibold tabular-nums text-muted">{t.browse.count("…")}</span>}>
             <BrowseCount count={countPromise} />
@@ -155,56 +180,23 @@ export async function NamesView({ query }: { query: Record<string, string | stri
         </div>
       </AutoSubmitForm>
 
-      <ul className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
-        {result.rows.map((row) => (
-          <li key={row.name} className="flex items-center gap-2 px-3 py-2.5 text-sm">
-            <div className="min-w-0 flex-1 sm:grid sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] sm:items-center sm:gap-3">
-              <div className="flex items-baseline justify-between gap-2 sm:block">
-                <span dir="ltr" className="break-all font-mono font-semibold">{row.name}</span>
-                <span dir="ltr" className="shrink-0 text-xs tabular-nums sm:hidden">{row.price != null ? formatMoney(row.price, row.currency, true) : row.regPrice != null ? formatMoney(row.regPrice, "USD", true) : null}</span>
-              </div>
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted sm:mt-0">
-                <span dir="ltr" className="hidden tabular-nums text-ink sm:inline">{row.price != null ? formatMoney(row.price, row.currency, true) : row.regPrice != null ? formatMoney(row.regPrice, "USD", true) : null}</span>
-                {row.avail === "free" ? (
-                  <span className="rounded bg-accent-soft px-1.5 py-0.5 text-ink ring-1 ring-accent/30">{t.avail.freeBadge}</span>
-                ) : row.source == null || row.source === NONE ? null : (
-                  <span dir={row.source && row.source !== "unknown" ? "ltr" : undefined} className="rounded bg-paper px-1.5 py-0.5 ring-1 ring-line">{sourceLabel(row.source)}</span>
-                )}
-              </div>
-              <div className="mt-1 truncate text-xs text-muted sm:mt-0" title={row.sets ? row.sets.split(",").map((n) => SET_LABELS[Number(n)]).join("، ") : undefined}>
-                {row.sets ? row.sets.split(",").map((n) => SET_LABELS[Number(n)]).join(" · ") : "—"}
-              </div>
-              <div className="mt-0.5 text-xs tabular-nums text-muted sm:mt-0">{t.browse.rowStats(row.rounds, row.views, row.votes)}</div>
-            </div>
-            {row.url ? (
-              <a href={row.url} target="_blank" rel="noopener noreferrer" aria-label={t.browse.openSale} title={t.browse.openSale} className="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-hover hover:text-ink">
-                ↗
-              </a>
-            ) : (
-              <span className="size-9 shrink-0" />
-            )}
-            <BookmarkButton name={row.name} on={!!row.bookmarked} back={back} />
-          </li>
-        ))}
-        {result.rows.length === 0 ? <li className="px-3 py-10 text-center text-muted">{t.browse.empty}</li> : null}
-      </ul>
-      {result.page > 1 || result.hasMore ? (
-        <div className="mt-3 flex items-center justify-center gap-2 text-sm">
-          {result.page > 1 ? (
-            <Link className={buttonClass("ghost", "sm")} href={withParams("/admin/explore", result.cursorMode && result.rows[0]
-              ? { ...params, page: result.page - 1, cursor: browseCursorFromRow(q, result.rows[0]), direction: "prev" }
-              : { ...params, page: result.page - 1, cursor: undefined, direction: undefined })}>{t.pager.prev}</Link>
-          ) : null}
-          <span className="tabular-nums text-muted">صفحهٔ {fa(result.page)}</span>
-          {result.hasMore ? (
-            <Link className={buttonClass("ghost", "sm")} href={withParams("/admin/explore", result.cursorMode && result.rows.at(-1)
-              ? { ...params, page: result.page + 1, cursor: browseCursorFromRow(q, result.rows.at(-1)!), direction: "next" }
-              : { ...params, page: result.page + 1, cursor: undefined, direction: undefined })}>{t.pager.next}</Link>
-          ) : null}
-        </div>
-      ) : null}
+      </FilterPanel>
+
+      <PendingRegion>
+        <NameCards cards={cards} empty={t.browse.empty} />
+        {result.page > 1 || result.hasMore ? (
+          <Suspense fallback={<ExplorePager path="/admin/explore" params={params} page={result.page} pages={null} prevHref={prevHref} nextHref={nextHref} />}>
+            <PagerWithTotal count={countPromise} params={params} page={result.page} prevHref={prevHref} nextHref={nextHref} />
+          </Suspense>
+        ) : null}
+      </PendingRegion>
     </>
   );
+}
+
+async function PagerWithTotal({ count, params, page, prevHref, nextHref }: { count: Promise<number>; params: Record<string, string | number | undefined>; page: number; prevHref: string | null; nextHref: string | null }) {
+  const total = await count;
+  return <ExplorePager path="/admin/explore" params={params} page={page} pages={Math.max(1, Math.ceil(total / BROWSE_PAGE_SIZE))} prevHref={prevHref} nextHref={nextHref} />;
 }
 
 async function BrowseCount({ count }: { count: Promise<number> }) {
@@ -221,11 +213,11 @@ async function LengthFilters({ q, params, facets }: { q: ReturnType<typeof parse
   return (
     <div className="flex flex-wrap items-center gap-1.5" data-testid="explore-lengths">
       <span className={groupLabel}>{t.len.picker}</span>
-      <Link href={withParams("/admin/explore", { ...params, lmin: undefined, lmax: undefined })} className={chip(q.lmin == null && q.lmax == null)}>{t.len.all}</Link>
+      <NavLink href={withParams("/admin/explore", { ...params, lmin: undefined, lmax: undefined })} scroll={false} className={chip(q.lmin == null && q.lmax == null)}>{t.len.all}</NavLink>
       {data.lengths.map((l) => (
-        <Link key={l.length} href={withParams("/admin/explore", { ...params, lmin: l.length, lmax: l.length })} className={chip(exactLen === l.length)} title={t.len.roundLength(l.length)}>
+        <NavLink key={l.length} href={withParams("/admin/explore", { ...params, lmin: l.length, lmax: l.length })} scroll={false} className={chip(exactLen === l.length)} title={t.len.roundLength(l.length)}>
           {t.len.letters(l.length)} <span className="tabular-nums opacity-70">{fa(l.count)}</span>
-        </Link>
+        </NavLink>
       ))}
     </div>
   );
@@ -256,10 +248,6 @@ async function ProviderFilters({ q, facets }: { q: ReturnType<typeof parseBrowse
     <Select name="prov" label={t.browse.parking} value={q.prov} options={data.providers.map((p) => [p.value ?? NONE, `${p.value ?? t.browse.none} (${fa(p.count)})`])} />
     <Select name="cls" label={t.browse.nsClass} value={q.cls} options={data.classes.map((p) => [p.value ?? NONE, `${p.value ?? t.browse.none} (${fa(p.count)})`])} />
   </>;
-}
-
-function sourceLabel(value: string | null) {
-  return value == null || value === NONE ? t.browse.noPrice : value === "unknown" ? t.browse.unknownSource : value;
 }
 
 function Select({ name, label, value, options, anyLabel }: { name: string; label: string; value: string; options: Array<readonly [string, string]>; anyLabel?: string }) {

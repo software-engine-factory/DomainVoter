@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useTransition, type ReactNode } from "react";
+import { useExploreNav } from "@/components/admin/explore-nav";
 import { t } from "@/lib/copy/fa";
 
 /**
@@ -12,7 +13,10 @@ import { t } from "@/lib/copy/fa";
 export function AutoSubmitForm({ action, children, className }: { action: string; children: ReactNode; className?: string }) {
   const router = useRouter();
   const ref = useRef<HTMLFormElement>(null);
-  const [pending, startTransition] = useTransition();
+  const [ownPending, startTransition] = useTransition();
+  // Inside the Explore page the shared navigation owns the pending flag, so the results dim too.
+  const nav = useExploreNav();
+  const pending = nav ? nav.pending : ownPending;
   const go = () => {
     const form = ref.current;
     if (!form) return;
@@ -22,7 +26,9 @@ export function AutoSubmitForm({ action, children, className }: { action: string
       if (text !== "" && key !== "page") params.append(key, text);
     }
     const qs = params.toString();
-    startTransition(() => router.push(qs ? `${action}?${qs}` : action));
+    const href = qs ? `${action}?${qs}` : action;
+    if (nav) nav.go(href);
+    else startTransition(() => router.push(href));
   };
   return (
     <form
