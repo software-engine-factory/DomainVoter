@@ -392,6 +392,9 @@ export const t = {
   bookmark: {
     remove: "حذف از منتخب‌ها",
     add: "افزودن به منتخب‌ها (بدون اطلاع به کاربر)",
+    cardStar: "ستاره‌دار کردن (منتخب)",
+    cardUnstar: "برداشتن ستاره",
+    failed: "ذخیرهٔ ستاره انجام نشد. دوباره تلاش کنید.",
   },
   bookmarkStatus: {
     shortlist: "در فهرست پیگیری",
@@ -541,6 +544,16 @@ export const t = {
     colRounds: "دورها",
     colBookmarkedVotes: "رأی منتخب",
     colLast: "آخرین فعالیت",
+    filters: "فیلترها",
+    filtersOpen: "نمایش فیلترها",
+    filtersClose: "بستن فیلترها",
+    activeFilters: (n: string) => `${n} فیلتر فعال`,
+    noFilters: "بدون فیلتر",
+    clearAll: "پاک کردن همه",
+    removeFilter: (label: string) => `برداشتن فیلتر ${label}`,
+    cardVotes: (n: string) => `${n} رأی`,
+    voterList: "رأی‌دهندگان",
+    updating: "در حال به‌روزرسانی فهرست…",
   },
   // Pool set names. set_2 is retired (subset of set_3) and has no label. 6-8: name-screening verdicts (5-letter names). 9-10: short-name split by digits.
   poolSets: {

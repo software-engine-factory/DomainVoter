@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { LinkPending } from "@/components/pending";
 import { t } from "@/lib/copy/fa";
 
 type NavItem = { href: string; label: string; tour: string; exact?: boolean };
+
+/** The picks entry is Explore filtered to starred names; it owns that filter so Explore is not highlighted with it. */
+const PICKS_HREF = "/admin/explore?eng=bookmarked&sort=name";
+const isPicksView = (path: string, eng: string | null) => path === "/admin/explore" && eng === "bookmarked";
 
 /** Grouped so the whole menu wraps into a few tidy rows instead of scrolling sideways. */
 const GROUPS: NavItem[][] = [
@@ -18,7 +22,7 @@ const GROUPS: NavItem[][] = [
   [
     { href: "/admin/pool", label: t.nav.pool, tour: "pool" },
     { href: "/admin/free", label: t.free.nav, tour: "free" },
-    { href: "/admin/picks", label: t.nav.picks, tour: "picks" },
+    { href: PICKS_HREF, label: t.nav.picks, tour: "picks" },
     { href: "/admin/bookmarks", label: t.adminNav.bookmarks, tour: "bookmarks" },
   ],
   [
@@ -35,6 +39,7 @@ const chip =
 /** Admin-only sub navigation. Lives under the main header so the shared header stays untouched. */
 export function AdminNav() {
   const path = usePathname();
+  const picksView = isPicksView(path, useSearchParams().get("eng"));
   return (
     <nav aria-label={t.adminNav.label} className="border-b border-line bg-card/60">
       <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-1 gap-y-1 px-3 py-2 sm:px-6">
@@ -42,7 +47,12 @@ export function AdminNav() {
           <div key={gi} className="flex flex-wrap items-center gap-0.5">
             {gi > 0 ? <span aria-hidden className="mx-1 hidden h-4 w-px bg-line sm:block" /> : null}
             {group.map((link) => {
-              const active = link.exact ? path === link.href : path === link.href || path.startsWith(`${link.href}/`);
+              const active =
+                link.href === PICKS_HREF
+                  ? picksView
+                  : link.exact
+                    ? path === link.href
+                    : !(link.href === "/admin/explore" && picksView) && (path === link.href || path.startsWith(`${link.href}/`));
               return (
                 <Link
                   key={link.href}

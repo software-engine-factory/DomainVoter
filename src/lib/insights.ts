@@ -228,6 +228,7 @@ export function queryActivity(q: ActivityQuery) {
              COUNT(DISTINCT CASE WHEN kind = 'vote' THEN userId END) AS voters,
              GROUP_CONCAT(DISTINCT CASE WHEN kind = 'vote' THEN username END) AS voterNames,
              MIN(CASE WHEN kind = 'vote' THEN at END) AS firstVoteAt,
+             CAST(SUBSTR(MIN(CASE WHEN kind = 'vote' THEN PRINTF('%015d%d', at, userId) END), 16) AS INTEGER) AS firstVoterId,
              MAX(at) AS lastAt
       FROM (${src.sql}) GROUP BY name`;
     const total = (sqlite.prepare(`SELECT COUNT(*) AS n FROM (${grouped})`).get(...src.params) as { n: number }).n;
@@ -248,6 +249,7 @@ export function queryActivity(q: ActivityQuery) {
       voters: number;
       voterNames: string | null;
       firstVoteAt: number | null;
+      firstVoterId: number | null;
       lastAt: number;
     }>;
     return { group: "name" as const, rows, total, page, pages };
@@ -267,6 +269,28 @@ export function queryActivity(q: ActivityQuery) {
     lastAt: number;
   }>;
   return { group: "user" as const, rows, total: rows.length, page: 1, pages: 1 };
+}
+
+export type NameVoters = { voters: string[]; firstVoterId: number | null };
+
+/** Who voted each of these pool names (any round), earliest voter first. Shown names; names with no votes are absent. */
+export function votersOfNames(names: string[]): Map<string, NameVoters> {
+  const out = new Map<string, NameVoters>();
+  if (!names.length) return out;
+  const rows = getSqlite()
+    .prepare(
+      `SELECT d.name AS name, u.id AS userId, ${shownNameSql("u")} AS voter, MIN(v.created_at) AS at
+       FROM votes v JOIN domains d ON d.id = v.domain_id JOIN users u ON u.id = v.user_id
+       WHERE d.name IN (${names.map(() => "?").join(",")})
+       GROUP BY d.name, u.id ORDER BY d.name, at, u.id`,
+    )
+    .all(...names) as Array<{ name: string; userId: number; voter: string }>;
+  for (const row of rows) {
+    const entry = out.get(row.name) ?? { voters: [], firstVoterId: row.userId };
+    entry.voters.push(row.voter);
+    out.set(row.name, entry);
+  }
+  return out;
 }
 
 export function iterateActivity(q: ActivityQuery) {
