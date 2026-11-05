@@ -1,0 +1,5 @@
+#!/bin/sh
+# One-off commands in a throwaway container sharing ./data (safe while the service runs; WAL SQLite).
+# usage: ./cf import-sets /inputs/all-sets_4-letters.csv | ./cf status | ./cf export [--all]
+# DO NOT use "./cf run" while the cf-check service is up (two runners would share the queue).
+cd "$(dirname "$0")" && exec sudo docker compose run --rm -T --no-deps cf-check "$@"

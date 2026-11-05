@@ -1,0 +1,14 @@
+# One image, one isolated SQLite DB (./data/forsale.db), one container per stage. Start only the stages this host runs:
+#   A: docker compose up -d cf gd        B: docker compose up -d cf dns gd
+x-base: &base
+  build: .
+  image: fspipe:local
+  restart: unless-stopped
+  stop_grace_period: 30s
+  env_file: .env
+  volumes: ["./data:/data", "./inputs:/inputs:ro"]
+  logging: {driver: json-file, options: {max-size: "20m", max-file: "3"}}
+services:
+  cf:  {<<: *base, container_name: fs-cf,  mem_limit: 256m, command: ["cf", "--service"]}
+  dns: {<<: *base, container_name: fs-dns, mem_limit: 768m, command: ["dns", "--service"]}
+  gd:  {<<: *base, container_name: fs-gd,  mem_limit: 256m, command: ["gd", "--service"]}

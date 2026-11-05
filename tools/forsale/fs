@@ -1,0 +1,5 @@
+#!/bin/sh
+# One-off commands in a throwaway container on the same DB (WAL; safe while services run).
+#   ./fs status | ./fs export [--all|--only registrable] | ./fs gd-probe a.com,b.com | ./fs merge-from /data/other.db
+# Don't run "./fs cf|dns|gd" by hand while that stage's service is up.
+cd "$(dirname "$0")" && exec sudo docker compose run --rm -T --no-deps cf "$@"
