@@ -49,8 +49,9 @@ for (const v of voted) byRound[v.round] = (byRound[v.round] ?? 0) + 1;
 const summary = { user: user!.username, voted: voted.length, byRound, alreadyStarred: voted.length - todo.length, toStar: todo.length, picksBefore: picks() };
 if (args.includes("--dry-run")) { out({ ok: true, dryRun: true, ...summary, sample: todo.slice(0, 5) }); process.exit(0); }
 
-for (const v of todo) addBookmark(v.name, user!.id, v.firstOther ?? user!.id, null);
+// The undo log is written first: a crash mid-run still leaves a complete list (removing a name never starred is a no-op).
 const file = path.join(path.dirname(db!), `votes-to-stars-${Date.now()}.json`);
 fs.writeFileSync(file, JSON.stringify({ user: user!.username, at: new Date().toISOString(), added: todo.map((v) => v.name) }));
+for (const v of todo) addBookmark(v.name, user!.id, v.firstOther ?? user!.id, null);
 const check = s.prepare(`SELECT count(*) n FROM picks WHERE name IN (SELECT value FROM json_each(?))`).get(JSON.stringify(todo.map((v) => v.name))) as { n: number };
 out({ ok: check.n === todo.length, ...summary, starred: check.n, picksAfter: picks(), undoFile: file });

@@ -50,6 +50,8 @@ if (!as) fail("unknown --as user");
 const lines = fs.readFileSync(opt("file") ?? fail("--file required")!, "utf8").split(/\r?\n/).filter(Boolean).slice(1);
 const rows = lines.map((l) => {
   const [name, avail, price, note, source] = l.split("\t");
+  if (price && !Number.isFinite(Number(price))) fail("bad price", l);
+  if (avail && avail !== "sale" && avail !== "free") fail("bad avail", l);
   return { name: name.trim().toLowerCase(), avail: avail === "free" ? "free" : "sale", price: price ? Number(price) : null, note: note || null, source: source || null };
 });
 if (rows.some((r) => !/^[a-z0-9-]+\.com$/.test(r.name))) fail("bad name in file");
@@ -65,6 +67,8 @@ if (args.includes("--dry-run")) { out({ ok: true, dryRun: true, ...summary, plan
 
 const log: Log = { tag: tag!, inserted: [], priced: [], starred: [] };
 const now = Date.now();
+// The undo log is written after the pool transaction and before starring, so a crash at any point leaves it complete.
+const file = path.join(path.dirname(db!), `manual-pack-${Date.now()}.json`);
 s.transaction(() => {
   for (const p of plan) {
     if (p.insert) {
@@ -80,13 +84,12 @@ s.transaction(() => {
   }
   if (log.inserted.length || log.priced.length) bump(log.inserted.length + log.priced.length, `manual-pack ${tag}`);
 })();
+log.starred = plan.filter((p) => p.star).map((p) => p.name);
+fs.writeFileSync(file, JSON.stringify(log));
 for (const p of plan) {
   if (!p.star) continue;
   const first = s.prepare(`SELECT v.user_id u FROM votes v JOIN domains d ON d.id = v.domain_id WHERE lower(d.name) = ? ORDER BY v.created_at LIMIT 1`).get(p.name) as { u: number } | undefined;
   addBookmark(p.name, as!.id, first?.u ?? as!.id, p.note);
-  log.starred.push(p.name);
 }
-const file = path.join(path.dirname(db!), `manual-pack-${Date.now()}.json`);
-fs.writeFileSync(file, JSON.stringify(log));
 const missing = rows.filter((r) => !s.prepare("SELECT 1 FROM picks WHERE name = ?").get(r.name) || !inPool(r.name)).map((r) => r.name);
 out({ ok: missing.length === 0, ...summary, inserted: log.inserted.length, priced: log.priced.length, starred: log.starred.length, missing, undoFile: file });
