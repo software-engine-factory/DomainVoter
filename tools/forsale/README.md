@@ -2,7 +2,7 @@
 
 Checks candidate .com names (4L: 262,495 on A; 3L: 17,576 in `~/forsale3`; 5L: 3,125,682 split A/B in `~/forsale5`): registrability (Cloudflare Registrar), nameservers (DNS),
 landing page "for sale" detection (LP), and GoDaddy listings (stopped). It ran on two servers,
-**A** (`ssh contabo`, final store) and **B** (`ssh contabo-b`), sharded with `DNS_SHARD_SQL`,
+**A** (`ssh contabo`, final store) and **B** (contabo-b, now retired), sharded with `DNS_SHARD_SQL`,
 and was then merged into A. Data lives in `~/forsale/data/` on each server (`forsale.db`, SQLite WAL).
 Full design: `docs/forsale-pipeline.md`; DNS details: `docs/dns-forsale-check.md`.
 
@@ -58,9 +58,9 @@ rm -f ~/forsale/data/forsale.db-wal ~/forsale/data/forsale.db-shm
 sqlite3 ~/forsale/data/forsale.db 'PRAGMA integrity_check'
 ```
 
-## Merge (B → A)
+## Merge (B → A, done; B is retired)
 1. Stop both sides, then `sqlite .backup` each DB.
-2. Copy B to A through the PC: `scp -3 contabo-b:forsale/data/X.db contabo:forsale/data/`.
+2. Copy B to A through the PC. B (contabo-b) is retired; its final DB was already merged into A.
 3. On A: `./fs merge-from /data/forsale-B-final.db --label B`. For each stage, B's results fill in rows that B owns or that A has not finished.
 4. Verify row count 258,345, cf/dns all done, machine columns set, `integrity_check`.
 5. After any later fix on A, push the changed rows to B with `sync_rows.py`.
